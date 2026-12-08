@@ -53,6 +53,8 @@ server {
     # ssl_certificate_key /path/to/privkey.pem;
 
     location / {
+        # Every request URL contains the session secret: keep it out of the logs.
+        access_log off;
         proxy_pass http://192.168.1.10:33195;
         proxy_http_version 1.1;
         # code-server compares the WebSocket Origin with Host: keep the public host.
@@ -67,7 +69,7 @@ server {
 }
 ```
 
-With Nginx Proxy Manager, create a proxy host for `192.168.1.10:33195` with **Websockets Support** on and an SSL certificate.
+With Nginx Proxy Manager, create a proxy host for `192.168.1.10:33195` with **Websockets Support** on and an SSL certificate, and make sure its access log is off or does not record the request URL (see [Keep the URL out of logs](#keep-the-url-out-of-logs)).
 
 Do not add `X-Frame-Options` or a `Content-Security-Policy` with `frame-ancestors` on this host: VS Code is shown in an iframe of the Paseo app.
 
@@ -77,6 +79,7 @@ Each dev container gets its own proxy and port; the port is kept in `~/.paseo/pl
 
 ```nginx
 location /33195/ {
+    access_log off;                          # the URL contains the session secret
     proxy_pass http://192.168.1.10:33195/;   # the trailing slash strips /33195
     # same proxy_* lines as above
 }
@@ -88,6 +91,16 @@ The Port setting only fixes the local VS Code port. Container ports are chosen a
 
 code-server runs with `--auth none`. On `127.0.0.1` the only way in is the per-start secret in the URL, which Paseo receives over its own connection. With remote access, anyone who can reach the listen address or the public URL and knows the secret can use VS Code, including its terminal, as your user.
 
+- Keep the URL out of logs (see below).
 - Make the listen address reachable only from the reverse proxy (firewall).
 - Serve the public URL over HTTPS only, so the secret is not sent in clear text.
 - Consider restricting the public URL further (VPN, IP allow list) when nothing else needs it.
+
+### Keep the URL out of logs
+
+Every request path starts with `/<secret>/`, and while VS Code runs that secret is enough to open the editor and its terminal. A log line holding the URL is a working credential, so the reverse proxy must never write request URLs to its logs:
+
+- In nginx, set `access_log off;` in every `location` that proxies VS Code, as in the examples above, or use a `log_format` that leaves out `$request`, `$request_uri` and `$uri`.
+- nginx also writes the request line into the error log when an upstream request fails. Keep that log private, or lower its level (`error_log ... crit;`) on this host.
+- Any other reverse proxy, load balancer or tunnel (Nginx Proxy Manager, Caddy, Traefik, Apache, a CDN) must do the same: disable request logging for this host, or log without the URL path.
+- Do not paste the VS Code URL into tickets, chats or screenshots. Restarting VS Code creates a new secret and invalidates the old one.
