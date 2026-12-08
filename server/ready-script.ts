@@ -6,6 +6,11 @@
  */
 export const READY_PATH = "/__paseo/ready.js";
 export const READY_MESSAGE = "paseo-vscode-ready";
+/**
+ * Answers the panel's reachability check (see client/reach.ts) with CORS headers, so the
+ * panel can tell whether this Paseo window reaches the proxy before showing it in an iframe.
+ */
+export const PING_PATH = "/__paseo/ping";
 
 export const READY_SCRIPT = `(function () {
   var meta = document.querySelector('meta[name="paseo-editor-background"]');
