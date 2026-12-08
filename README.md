@@ -17,7 +17,7 @@ Built on [code-server](https://github.com/coder/code-server), with extensions fr
 ## Requirements
 
 - Paseo 0.15.0 or later, on desktop or web.
-- A Linux or macOS daemon host. On the same machine as the Paseo app it works as is; from another machine, see [Remote access](docs/remote-access.md).
+- A Linux or macOS daemon host. On the same machine as the Paseo app, or a remote host in the Paseo desktop app, it works as is; for the web app on another machine, see [Remote access](docs/remote-access.md).
 - Docker, for dev containers.
 
 ## Install
@@ -38,7 +38,9 @@ If the workspace has a `devcontainer.json`, the plugin asks once whether to open
 
 ## Remote access
 
-VS Code is served on `http://127.0.0.1` of the daemon host, so out of the box it only opens when the Paseo app runs on that machine. To use it with a remote daemon, put a TLS reverse proxy in front of it and set **Settings → Plugins → VS Code → Remote access**: listen address, fixed port and public URL. See [docs/remote-access.md](docs/remote-access.md) for the settings, an nginx example, dev containers and security notes.
+VS Code is served on `http://127.0.0.1` of the daemon host. When the Paseo app runs on another machine (a remote host over SSH, a relay...), the VS Code tab cannot show it inline, so it opens VS Code in a Paseo browser tab: the desktop app routes a remote host's loopback addresses through the host connection. Keep the VS Code tab open beside it; VS Code stops shortly after the last VS Code tab closes.
+
+The Paseo web app has no browser tabs. To use VS Code there with a remote daemon, put a TLS reverse proxy in front of it and set **Settings → Plugins → VS Code → Remote access**: listen address, fixed port and public URL. See [docs/remote-access.md](docs/remote-access.md) for the settings, an nginx example, dev containers and security notes.
 
 ## Data
 
