@@ -46,6 +46,11 @@ export const messages = defineTranslations({
       settingsPublicUrlHint: "For example https://vscode.example.com or https://vscode.example.com/{port}. {port} is replaced by the proxy's port (each dev container gets its own). Empty: http://127.0.0.1:<port>.",
       settingsSave: "Save",
       settingsSaved: "Saved. Reload the plugin to apply.",
+      remoteTitle: "VS Code runs on another machine",
+      remoteBody: "This Paseo window cannot reach VS Code at 127.0.0.1 of the daemon host. Use the Paseo desktop app, or set up Remote access in Settings → Plugins → VS Code.",
+      remoteBrowserBody: "This Paseo window cannot show it here, so it opens in a Paseo browser tab, which reaches the daemon host through its connection.",
+      remoteBrowserNote: "Keep this tab open: VS Code stops shortly after the last VS Code tab closes.",
+      openInBrowser: "Open in Browser Tab",
     },
     fr: {
       title: "VS Code",
@@ -91,6 +96,11 @@ export const messages = defineTranslations({
       settingsPublicUrlHint: "Par exemple https://vscode.example.com ou https://vscode.example.com/{port}. {port} est remplacé par le port du proxy (chaque dev container a le sien). Vide : http://127.0.0.1:<port>.",
       settingsSave: "Enregistrer",
       settingsSaved: "Enregistré. Rechargez le plugin pour appliquer.",
+      remoteTitle: "VS Code tourne sur une autre machine",
+      remoteBody: "Cette fenêtre Paseo ne peut pas joindre VS Code sur 127.0.0.1 de l'hôte du daemon. Utilisez l'application Paseo de bureau, ou configurez l'accès distant dans Réglages → Plugins → VS Code.",
+      remoteBrowserBody: "Cette fenêtre Paseo ne peut pas l'afficher ici : il s'ouvre dans un onglet navigateur de Paseo, qui joint l'hôte du daemon par sa connexion.",
+      remoteBrowserNote: "Gardez cet onglet ouvert : VS Code s'arrête peu après la fermeture du dernier onglet VS Code.",
+      openInBrowser: "Ouvrir dans un onglet navigateur",
     },
   },
 });

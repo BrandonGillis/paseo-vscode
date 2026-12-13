@@ -1,12 +1,16 @@
 # Remote access
 
-By default VS Code only opens when the Paseo app runs on the daemon host. This page explains why, and how to open it from another machine through a reverse proxy.
+By default VS Code shows inline only when the Paseo app runs on the daemon host. This page explains why, what the desktop app does instead, and how to open it from another machine through a reverse proxy.
 
 ## Why it is local by default
 
 code-server listens on a Unix socket that only your user can open. A small proxy inside the plugin puts it on `http://127.0.0.1:<port>/<secret>/`, and the VS Code tab is an iframe on that URL.
 
-The iframe is loaded by the Paseo app, not by the daemon. When the app runs on another machine (a remote daemon, a server reached through the Paseo relay), `127.0.0.1` is that other machine, nothing listens there, and the tab stays empty.
+The iframe is loaded by the Paseo app, not by the daemon. When the app runs on another machine (a remote daemon, a server reached through the Paseo relay), `127.0.0.1` is that other machine and nothing listens there.
+
+Before it shows the iframe, the VS Code tab asks the proxy for `/<secret>/__paseo/ping`. When the app cannot reach it and the URL is a loopback address, the desktop app opens VS Code in a Paseo browser tab instead: those tabs send a remote host's traffic, WebSockets included, through the host connection, so `127.0.0.1` is the daemon host there. The VS Code tab stays open beside it and keeps VS Code running. "Open with VS Code" from Paseo still opens the file in that window.
+
+The web app has no browser tabs; there the tab says so, and the reverse proxy below is the way.
 
 ## Settings
 

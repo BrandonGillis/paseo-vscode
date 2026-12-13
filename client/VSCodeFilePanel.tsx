@@ -1,6 +1,7 @@
 import { useRpc, useWorkspace, type PluginFilePanelProps } from "@getpaseo/plugin/client";
 import { useCallback, useEffect, useState } from "react";
 import { openFileRpc, targetRpc } from "../shared/rpc";
+import { browserOpener } from "./browser";
 import { VSCodeView } from "./VSCodeView";
 
 /**
@@ -8,7 +9,7 @@ import { VSCodeView } from "./VSCodeView";
  * or that of the folder holding the file when it opens in its own dev container, showing
  * this file at the requested lines. Coming back to the tab shows it again.
  */
-export function VSCodeFilePanel({ workspaceId, file, params, theme }: PluginFilePanelProps) {
+export function VSCodeFilePanel({ workspaceId, file, params, theme, navigation }: PluginFilePanelProps) {
   const workspace = useWorkspace(workspaceId, (w) => w.directory);
   const openFile = useRpc(openFileRpc);
   const resolveTarget = useRpc(targetRpc);
@@ -33,5 +34,13 @@ export function VSCodeFilePanel({ workspaceId, file, params, theme }: PluginFile
     if (!directory) return;
     void openFile({ directory, path: file.path, lineStart, lineEnd }).catch(() => {});
   }, [directory, file.path, lineStart, lineEnd, openFile]);
-  return <VSCodeView directory={workspace ? directory : null} workspaceId={workspaceId} theme={theme} onShown={show} />;
+  return (
+    <VSCodeView
+      directory={workspace ? directory : null}
+      workspaceId={workspaceId}
+      theme={theme}
+      onShown={show}
+      openBrowser={browserOpener(navigation, workspaceId)}
+    />
+  );
 }
