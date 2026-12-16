@@ -7,7 +7,21 @@ import type { PaseoAppearance } from "../shared/appearance";
  */
 
 const HEX = /^#[0-9a-f]{6}$/i;
+const RGBA = /^rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*(?:,\s*(\d*\.?\d+)\s*)?\)$/i;
 const COLOR_KEYS = ["surface0", "surface1", "surface2", "border", "foreground", "foregroundMuted", "accent", "accentForeground"] as const;
+
+/**
+ * A Paseo color as #rrggbb, or null when it is neither hex nor rgb()/rgba(). Some Paseo
+ * themes have translucent colors (borders): they are flattened on `background`.
+ */
+function opaque(color: unknown, background: string): string | null {
+  if (typeof color !== "string") return null;
+  if (HEX.test(color)) return color;
+  const match = RGBA.exec(color);
+  if (!match) return null;
+  const solid = hex([Number(match[1]), Number(match[2]), Number(match[3])]);
+  return mix(background, solid, Math.min(1, Number(match[4] ?? 1)));
+}
 
 /** Decodes and validates ?paseo=; returns null when absent or malformed. */
 export function parseAppearance(raw: string | null): PaseoAppearance | null {
@@ -15,10 +29,12 @@ export function parseAppearance(raw: string | null): PaseoAppearance | null {
   try {
     const value = JSON.parse(Buffer.from(raw, "base64url").toString("utf8"));
     if (value?.scheme !== "dark" && value?.scheme !== "light") return null;
+    const background = value.colors?.surface0;
+    if (typeof background !== "string" || !HEX.test(background)) return null;
     const colors = {} as PaseoAppearance["colors"];
     for (const key of COLOR_KEYS) {
-      const color = value.colors?.[key];
-      if (typeof color !== "string" || !HEX.test(color)) return null;
+      const color = opaque(value.colors[key], background);
+      if (!color) return null;
       colors[key] = color;
     }
     const appearance: PaseoAppearance = { scheme: value.scheme, colors };

@@ -7,8 +7,8 @@ import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 
 // Pinned so every install runs the same VS Code. Bump deliberately.
-// code-server 4.144.0 is VS Code 1.144.0.
-export const CODE_SERVER_VERSION = "4.144.0";
+// code-server 4.150.0 is VS Code 1.150.0.
+export const CODE_SERVER_VERSION = "4.150.0";
 
 /** Where code-server, its data and its extensions live, outside the plugin checkout. */
 export const DATA_DIR = path.join(process.env.PASEO_HOME || path.join(os.homedir(), ".paseo"), "plugin-data", "paseo-vscode");
