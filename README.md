@@ -4,7 +4,7 @@ Run VS Code in a [Paseo](https://paseo.sh) tab, on your workspace folder. Extens
 
 Built on [code-server](https://github.com/coder/code-server), with extensions from [Open VSX](https://open-vsx.org). Not affiliated with Microsoft or Coder.
 
-![VS Code in a Paseo tab](docs/screenshot.png)
+![VS Code in a Paseo tab](docs/store/cover.webp)
 
 ## Features
 
@@ -14,9 +14,11 @@ Built on [code-server](https://github.com/coder/code-server), with extensions fr
 - Dev containers support.
 - Multi-root workspaces through a `.code-workspace` file.
 
+![The same VS Code window in Paseo's Light, Dark, Midnight and Claude themes](docs/store/themes.webp)
+
 ## Requirements
 
-- Paseo 0.15.0 or later, on desktop or web.
+- Paseo 0.21.5 or later, on desktop or web.
 - A Linux or macOS daemon host. On the same machine as the Paseo app it works as is; from another machine, see [Remote access](docs/remote-access.md).
 - Docker, for dev containers.
 
