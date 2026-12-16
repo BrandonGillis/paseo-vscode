@@ -4,7 +4,7 @@ Open it from the Command Center with Open VS Code, or from Paseo's tabs. Paseo's
 
 ## Downloads
 
-Before its first start, the plugin asks you to confirm a download of code-server 4.144.0 (about 220 MB) from Coder's GitHub releases. Opening a dev container also needs the official dev container CLI (about 2 MB) from the npm registry, confirmed the same way. Nothing is downloaded until you accept. Both are kept in ~/.paseo/plugin-data/paseo-vscode, with VS Code's settings and extensions; delete that folder to reset.
+Before its first start, the plugin asks you to confirm a download of code-server 4.150.0 (about 220 MB) from Coder's GitHub releases. Opening a dev container also needs the official dev container CLI (about 2 MB) from the npm registry, confirmed the same way. Nothing is downloaded until you accept. Both are kept in ~/.paseo/plugin-data/paseo-vscode, with VS Code's settings and extensions; delete that folder to reset.
 
 ## Extensions
 
@@ -20,7 +20,7 @@ A workspace with a devcontainer.json asks once whether to open in its dev contai
 
 ## Requirements and privacy
 
-Needs Paseo 0.15.0 or later and a Linux or macOS daemon host (x64 or arm64). Works on desktop and web; the mobile apps are not supported.
+Needs Paseo 0.21.5 or later and a Linux or macOS daemon host (x64 or arm64). Works on desktop and web; the mobile apps are not supported.
 
 Out of the box VS Code is served on 127.0.0.1 of the daemon host, so it opens only when the Paseo app runs on that machine. For a remote daemon, put a reverse proxy with HTTPS in front of it and set the listen address, a fixed port and the public URL under Settings, Plugins, VS Code, Remote access. Anyone who can reach that address and knows the secret in the URL can use VS Code as your user, so expose it only through the reverse proxy.
 

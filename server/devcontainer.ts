@@ -12,8 +12,8 @@ import { DATA_DIR, SERVER_DIR } from "./install";
  * inside code-server. Pinned and verified against the npm registry's integrity hash.
  */
 
-const CLI_VERSION = "0.90.0";
-const CLI_INTEGRITY = "sha512-A4ceztBMlNzd1MUlQNel0dWxnkDlE83+WsgS4JOZfeBkbO0QUKEzBpd3UQ7Xqf7s0KzJaAj+Udnp4E8I3oqK3w==";
+const CLI_VERSION = "0.92.0";
+const CLI_INTEGRITY = "sha512-rk3jJsealrtyrS7gl3tRFamgWHY9NHGxBcrHbszrJtJuT0rpXPaM+/Ko9fc1uJAv+yhq/BODW/OZupCJd7+pCA==";
 const CLI_DIR = path.join(DATA_DIR, "devcontainer-cli");
 const CLI_JS = path.join(CLI_DIR, "package", "devcontainer.js");
 const CLI_VERSION_FILE = path.join(CLI_DIR, ".paseo-version");
