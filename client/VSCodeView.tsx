@@ -5,6 +5,7 @@ import { approveDownloadsRpc, leaseRpc, openRpc, setModeRpc, type DOWNLOADS } fr
 import { vscodeUrl } from "./appearance";
 import { claimFrame, frameOwner, frameReady, registerView, releaseFrame, subscribeFrame, subscribeRefresh } from "./frames";
 import { messages } from "./messages";
+import { isLoopbackUrl, watchReach, type ReachResult } from "./reach";
 import { openFolderTab } from "./tabs";
 
 type Status =
@@ -19,6 +20,15 @@ type Status =
 
 type Download = (typeof DOWNLOADS)[number];
 
+/** Whether this Paseo window reaches the VS Code URL (see reach.ts). */
+type Reach = "checking" | "ok" | "unreachable";
+
+/** The reach of one VS Code URL. A result for another URL counts for nothing. */
+type Checked = { url: string; result: ReachResult };
+
+/** VS Code URLs already opened in a Paseo browser tab: opened once, then by the button. */
+const openedInBrowser = new Set<string>();
+
 const POLL_MS = 700;
 /** Once VS Code is up: notices "Reopen Locally", "Rebuild"... chosen in VS Code. */
 const READY_POLL_MS = 1_500;
@@ -31,10 +41,12 @@ export interface VSCodeViewProps {
   theme: PluginHostProps["theme"];
   /** Called each time this tab becomes visible with VS Code in it. */
   onShown?: () => void;
+  /** Opens a URL in a Paseo browser tab of this workspace: the desktop app only. */
+  openBrowser?: (url: string) => void;
 }
 
 /** The workspace's VS Code window, shared with the other tabs showing it (see frames.ts). */
-export function VSCodeView({ directory, workspaceId, theme, onShown }: VSCodeViewProps) {
+export function VSCodeView({ directory, workspaceId, theme, onShown, openBrowser }: VSCodeViewProps) {
   const { t } = useTranslation(messages);
   const c = theme.colors;
   const open = useRpc(openRpc);
@@ -46,10 +58,13 @@ export function VSCodeView({ directory, workspaceId, theme, onShown }: VSCodeVie
   const [visible, setVisible] = useState(false);
   const [owned, setOwned] = useState(false);
   const [themed, setThemed] = useState(false);
+  const [checked, setChecked] = useState<Checked | null>(null);
   const hostRef = useRef<View>(null);
   const owner = useRef(Symbol("vscode-tab")).current;
   const onShownRef = useRef(onShown);
   onShownRef.current = onShown;
+  const openBrowserRef = useRef(openBrowser);
+  openBrowserRef.current = openBrowser;
 
   // Ask the server until VS Code is up (the first launch downloads it).
   useEffect(() => {
@@ -118,6 +133,31 @@ export function VSCodeView({ directory, workspaceId, theme, onShown }: VSCodeVie
   // Paseo's look, turned into VS Code defaults by the proxy. A change reloads VS Code.
   const url = status.kind === "ready" ? vscodeUrl(status.url, theme) : null;
   const key = directory ?? "";
+  const readyUrl = status.kind === "ready" ? status.url : null;
+
+  // An iframe only shows VS Code when this window reaches its proxy. Only a loopback URL can
+  // be one it cannot reach: the daemon host's own. Any other URL is shown as before, without
+  // a ping: behind SSO or Basic auth the ping fails where the iframe loads.
+  const loopback = readyUrl !== null && isLoopbackUrl(readyUrl);
+  useEffect(() => {
+    if (!readyUrl || !loopback) return;
+    return watchReach(readyUrl, (result) => setChecked({ url: readyUrl, result }));
+  }, [readyUrl, loopback, attempt]);
+  // Until the URL's own result is in, its reach is unknown.
+  const reach: Reach = readyUrl && loopback ? (checked?.url === readyUrl ? checked.result : "checking") : "ok";
+
+  // A loopback URL of a remote daemon host: Paseo's browser tabs route it through the host
+  // connection. Opened once by itself; this tab keeps VS Code running (its lease).
+  const inBrowser = reach === "unreachable" && !!openBrowser && !!url;
+  useEffect(() => {
+    if (!inBrowser || !visible || !readyUrl || !url) return;
+    if (!openedInBrowser.has(readyUrl)) {
+      openedInBrowser.add(readyUrl);
+      openBrowserRef.current?.(url);
+    }
+    // Paseo Bridge reaches the window on the daemon host: "Open with VS Code" still works.
+    onShownRef.current?.();
+  }, [inBrowser, visible, readyUrl, url]);
 
   // Track whether this tab is on screen (Paseo hides inactive tabs).
   useLayoutEffect(() => {
@@ -142,10 +182,10 @@ export function VSCodeView({ directory, workspaceId, theme, onShown }: VSCodeVie
   // leave this tab before React removes its DOM, or VS Code would be destroyed with it.
   useLayoutEffect(() => {
     const host = hostRef.current as unknown as HTMLElement | null;
-    if (!url || !host || !visible) return;
+    if (!url || !host || !visible || reach !== "ok") return;
     claimFrame(key, url, host, owner);
     onShownRef.current?.();
-  }, [url, visible, key, owner]);
+  }, [url, visible, key, owner, reach]);
 
   useLayoutEffect(() => () => releaseFrame(key, owner), [key, owner]);
 
@@ -170,6 +210,14 @@ export function VSCodeView({ directory, workspaceId, theme, onShown }: VSCodeVie
       <Text style={{ color: primary ? c.accentForeground : c.foreground, fontSize: 13 }}>{label}</Text>
     </Pressable>
   );
+
+  // A new browser tab, and the file shown there again: one queued for a tab that was since
+  // closed was dropped after a minute.
+  const openInBrowserTab = () => {
+    if (!url) return;
+    openBrowserRef.current?.(url);
+    onShownRef.current?.();
+  };
 
   const centered = { flex: 1, alignItems: "center", justifyContent: "center", gap: 10, padding: 24 } as const;
   let overlay = null;
@@ -232,6 +280,20 @@ export function VSCodeView({ directory, workspaceId, theme, onShown }: VSCodeVie
         </View>
         <Text style={{ color: c.foregroundMuted, fontSize: 11, lineHeight: 16, textAlign: "center" }}>{t("buildingNote")}</Text>
       </>
+    );
+  } else if (status.kind === "ready" && reach === "unreachable") {
+    overlay = (
+      <View style={{ maxWidth: 460, gap: 12, alignItems: "center" }}>
+        <Text style={{ color: c.foreground, fontSize: 15, fontWeight: "600" }}>{t("remoteTitle")}</Text>
+        <Text style={{ color: c.foregroundMuted, fontSize: 12, textAlign: "center" }}>
+          {t(inBrowser ? "remoteBrowserBody" : "remoteBody")}
+        </Text>
+        <View style={{ flexDirection: "row", gap: 8, marginTop: 4 }}>
+          {inBrowser && url ? button(t("openInBrowser"), openInBrowserTab, true) : null}
+          {button(t("retry"), () => setAttempt((n) => n + 1), !inBrowser)}
+        </View>
+        {inBrowser ? <Text style={{ color: c.foregroundMuted, fontSize: 11, textAlign: "center" }}>{t("remoteBrowserNote")}</Text> : null}
+      </View>
     );
   } else if (status.kind === "loading" || status.kind === "starting" || (status.kind === "ready" && !themed)) {
     overlay = (

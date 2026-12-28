@@ -4,7 +4,7 @@ import { APPEARANCE_PARAM, type PaseoAppearance } from "../shared/appearance";
 import type { Bridge } from "./bridge";
 import { chromeColors, parseAppearance, workbenchDefaults } from "./defaults";
 import { browserUrl, network } from "./network";
-import { READY_PATH, READY_SCRIPT } from "./ready-script";
+import { PING_PATH, READY_PATH, READY_SCRIPT } from "./ready-script";
 
 /*
  * The only way into code-server.
@@ -112,6 +112,18 @@ export function startProxy(options: {
     const target = upstreamPath(req.url, secret);
     if (target === null) {
       res.writeHead(404, { "content-type": "text/plain" }).end("Not found");
+      return;
+    }
+    if (target === PING_PATH) {
+      // Chromium asks before a page reaches a loopback or private address (Private Network Access).
+      res
+        .writeHead(req.method === "OPTIONS" ? 204 : 200, {
+          "access-control-allow-origin": "*",
+          "access-control-allow-private-network": "true",
+          "cache-control": "no-store",
+          "content-type": "text/plain",
+        })
+        .end(req.method === "OPTIONS" ? undefined : "ok");
       return;
     }
     if (target === READY_PATH) {
