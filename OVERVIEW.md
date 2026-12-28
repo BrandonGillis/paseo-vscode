@@ -22,7 +22,7 @@ A workspace with a devcontainer.json asks once whether to open in its dev contai
 
 Needs Paseo 0.21.5 or later and a Linux or macOS daemon host (x64 or arm64). Works on desktop and web; the mobile apps are not supported.
 
-Out of the box VS Code is served on 127.0.0.1 of the daemon host, so it opens only when the Paseo app runs on that machine. For a remote daemon, put a reverse proxy with HTTPS in front of it and set the listen address, a fixed port and the public URL under Settings, Plugins, VS Code, Remote access. Anyone who can reach that address and knows the secret in the URL can use VS Code as your user, so expose it only through the reverse proxy.
+Out of the box VS Code is served on 127.0.0.1 of the daemon host, and shows in its tab when the Paseo app runs on that machine. With a remote daemon, the desktop app opens it in a Paseo browser tab instead, through the connection to the host; keep the VS Code tab open beside it, or VS Code stops. The web app has no browser tabs: to use VS Code there with a remote daemon, or to show it in its tab, put a reverse proxy with HTTPS in front of it and set the listen address, a fixed port and the public URL under Settings, Plugins, VS Code, Remote access. Anyone who can reach that address and knows the secret in the URL can use VS Code as your user, so expose it only through the reverse proxy.
 
 code-server runs on the daemon host, on a socket only your user can open. Paseo reaches it through a local address holding a secret created at each start. VS Code's telemetry and update checks are turned off. VS Code contacts Open VSX when you browse or install extensions, and extensions you install may send their own data, as in VS Code.
 
